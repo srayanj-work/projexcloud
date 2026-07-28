@@ -1,29 +1,24 @@
 version: '3.8'
 # Auto-generated PostgreSQL configuration
-# Database: projexcloud_db
+# Database: appdb
 
 services:
   postgres:
-    # Stable PostGIS 3.6 on PG18 + pgvector (was postgis:18-master, a nightly
-    # build that segfaulted under load). Same PG major -> data dir reused as-is.
-    build:
-      context: .
-      dockerfile: postgres.Dockerfile
-    image: projexlight/postgres-18-postgis-pgvector:local
+    image: postgis/postgis:18-3.6
     container_name: projexlight-postgres
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=projexcloud_db
+      - POSTGRES_USER=appuser
+      - POSTGRES_PASSWORD=apppassword
+      - POSTGRES_DB=appdb
       - PGDATA=/data/pgdata
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
-      - /c/Users/srima/projex_verticals/ProjexCloud/mcp-server/data:/data
+      - /c/git-repos/projexcloud/mcp-server/data:/data
       - ../init-scripts:/docker-entrypoint-initdb.d
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d projexcloud_db"]
+      test: ["CMD-SHELL", "pg_isready -U appuser -d appdb"]
       interval: 10s
       timeout: 5s
       retries: 5
